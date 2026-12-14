@@ -1,0 +1,14 @@
+# Kodular / Android / Flutter
+*.apk
+*.aab
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# IDE & OS
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
