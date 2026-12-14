@@ -1,9 +1,18 @@
-name: Build Android APK
+name: Build Android APK & Deploy Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   build-apk:
@@ -50,6 +59,12 @@ jobs:
       - name: Build web bundle
         run: npm run build
 
+      - name: Upload web dist for Pages
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: dist
+
       - name: Generate Android project & sync Capacitor
         run: |
           if [ ! -d "android" ]; then
@@ -62,10 +77,51 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../pakcoy-smart-irrigation.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: pakcoy-smart-irrigation-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: pakcoy-smart-irrigation.apk
           if-no-files-found: error
+
+      - name: Publish APK to GitHub Release (latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Pakcoy Smart Irrigation (Latest APK)
+          body: Automated Android APK build with embedded Firebase configuration.
+          files: pakcoy-smart-irrigation.apk
+          make_latest: true
+
+  deploy-pages:
+    needs: build-apk
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download web dist
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: _site/app
+
+      - name: Copy landing page
+        run: cp -r landing/* _site/
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
