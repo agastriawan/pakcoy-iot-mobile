@@ -31,6 +31,13 @@ Aplikasi mobile untuk memantau kondisi pot pakcoy secara real-time, mengendalika
 
 ## Build APK Android (Capacitor)
 
+### Cara 1: Download Otomatis dari GitHub Actions (Tanpa Install Android Studio)
+1. Setiap push ke `main` (atau klik **Run workflow** di tab **Actions**) otomatis menjalankan `.github/workflows/build-apk.yml`.
+2. Jika ingin APK langsung terhubung ke Firebase, tambahkan Secrets di GitHub repo (**Settings → Secrets and variables → Actions**): `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, `VITE_DEVICE_ID`.
+3. Buka tab **Actions** → pilih run terbaru → download **`pakcoy-smart-irrigation-apk`** di bagian **Artifacts**, ekstrak ZIP-nya, lalu install `app-debug.apk` di HP Android.
+
+### Cara 2: Build Manual di Laptop (Android Studio)
+
 1. Build aset web produksi:
    ```powershell
    npm run build
