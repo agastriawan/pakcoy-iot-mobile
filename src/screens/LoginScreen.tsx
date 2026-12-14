@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Lock, Mail, Sparkles, Sprout } from 'lucide-react';
+import { Lock, Mail, Sparkles } from 'lucide-react';
 import { isFirebaseConfigured, loginWithEmail } from '../services/firebase';
 
 interface LoginScreenProps {
@@ -38,9 +38,11 @@ export function LoginScreen({ onEnterDemo }: LoginScreenProps) {
         animate={{ opacity: 1, y: 0 }}
         className="mt-4"
       >
-        <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8CE652] text-[#151B15] shadow-pill">
-          <Sprout className="h-6 w-6" />
-        </div>
+        <img
+          src="./logo.png"
+          alt="Pakcoy Smart"
+          className="h-14 w-14 rounded-2xl shadow-card"
+        />
         <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#151B15]">
           Pakcoy Smart
           <br />

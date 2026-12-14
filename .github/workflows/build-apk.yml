@@ -65,11 +65,12 @@ jobs:
           name: web-dist
           path: dist
 
-      - name: Generate Android project & sync Capacitor
+      - name: Generate Android project, icons & sync Capacitor
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
           fi
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#ECF2EA'
           npx cap sync android
 
       - name: Build Debug APK
