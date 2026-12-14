@@ -23,7 +23,6 @@ export function DashboardScreen({
   snapshot,
   isOffline,
   isDemo,
-  userEmail,
   onOpenSettings,
   onLogout,
 }: DashboardScreenProps) {
@@ -44,9 +43,11 @@ export function DashboardScreen({
       {/* Clean Header */}
       <div className="flex items-center justify-between pt-1">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-sm font-bold text-[#38761D] shadow-sm">
-            {(userEmail[0] || 'P').toUpperCase()}
-          </div>
+          <img
+            src="./logo.png"
+            alt="Pakcoy Smart"
+            className="h-10 w-10 rounded-full object-cover shadow-sm"
+          />
           <div className="flex items-center gap-1.5">
             <span
               className={`h-2 w-2 rounded-full ${
