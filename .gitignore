@@ -1,11 +1,18 @@
-# Kodular / Android / Flutter
+# Dependencies & Build
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.local
+
+# Kodular / Android / Capacitor
 *.apk
 *.aab
+android/app/build/
+android/.gradle/
 .dart_tool/
 .packages
 build/
-.flutter-plugins
-.flutter-plugins-dependencies
 
 # IDE & OS
 .idea/
