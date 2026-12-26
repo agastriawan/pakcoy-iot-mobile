@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import type { DeviceConfig } from '../types/device';
@@ -18,6 +18,17 @@ export function SettingsModal({ open, config, onClose, onSave }: SettingsModalPr
   const [wetAdc, setWetAdc] = useState(config.soil_wet_adc);
   const [err, setErr] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setIntervalS(config.interval_s);
+      setPumpMs(config.pump_ms);
+      setFlowMl(config.flow_ml_per_s);
+      setDryAdc(config.soil_dry_adc);
+      setWetAdc(config.soil_wet_adc);
+      setErr(null);
+    }
+  }, [open, config]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

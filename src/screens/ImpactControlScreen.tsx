@@ -69,7 +69,9 @@ export function ImpactControlScreen({
         <div className="mb-1 flex items-center justify-between">
           <h3 className="text-sm font-bold text-[#151B15]">Water Efficiency</h3>
           <span className="rounded-full bg-[#F4F8F2] px-2.5 py-0.5 text-[11px] font-semibold text-[#38761D]">
-            {(totals.manual_ml_total - totals.auto_ml_total).toFixed(0)} mL saved
+            {totals.manual_ml_total <= 0
+              ? 'No manual log'
+              : `${Math.max(0, totals.manual_ml_total - totals.auto_ml_total).toFixed(0)} mL saved`}
           </span>
         </div>
         <WaterSavedGauge
