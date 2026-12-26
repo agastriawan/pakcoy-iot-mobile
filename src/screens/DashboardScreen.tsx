@@ -45,7 +45,7 @@ export function DashboardScreen({
         <div className="flex items-center gap-2.5">
           <img
             src="./logo.png"
-            alt="Pakcoy Smart"
+            alt="Cabai Smart"
             className="h-10 w-10 rounded-full object-cover shadow-sm"
           />
           <div className="flex items-center gap-1.5">

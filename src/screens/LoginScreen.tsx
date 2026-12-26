@@ -40,11 +40,11 @@ export function LoginScreen({ onEnterDemo }: LoginScreenProps) {
       >
         <img
           src="./logo.png"
-          alt="Pakcoy Smart"
+          alt="Cabai Smart"
           className="h-14 w-14 rounded-2xl shadow-card"
         />
         <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#151B15]">
-          Pakcoy Smart
+          Cabai Smart
           <br />
           Irrigation
         </h1>
