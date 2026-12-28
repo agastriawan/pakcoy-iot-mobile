@@ -78,22 +78,22 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../pakcoy-smart-irrigation.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../cabai-smart-irrigation.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: pakcoy-smart-irrigation-apk
-          path: pakcoy-smart-irrigation.apk
+          name: cabai-smart-irrigation-apk
+          path: cabai-smart-irrigation.apk
           if-no-files-found: error
 
       - name: Publish APK to GitHub Release (latest)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Pakcoy Smart Irrigation (Latest APK)
+          name: Cabai Smart Irrigation (Latest APK)
           body: Automated Android APK build with embedded Firebase configuration.
-          files: pakcoy-smart-irrigation.apk
+          files: cabai-smart-irrigation.apk
           make_latest: true
 
   deploy-pages:

@@ -74,13 +74,13 @@ export const INITIAL_DEMO_SNAPSHOT: DeviceSnapshot = {
       ts: nowSec - 3600 * 3,
       volume_ml: 120,
       note: 'Afternoon schedule (16:00 WIB)',
-      by: 'team@pakcoy.dev',
+      by: 'team@cabai.dev',
     },
     {
       ts: nowSec - 3600 * 12,
       volume_ml: 120,
       note: 'Morning schedule (07:00 WIB)',
-      by: 'team@pakcoy.dev',
+      by: 'team@cabai.dev',
     },
   ],
 };

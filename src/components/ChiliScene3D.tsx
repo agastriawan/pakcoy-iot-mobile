@@ -3,7 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { ContactShadows, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 
-interface PakcoyScene3DProps {
+interface ChiliScene3DProps {
   soilAuto: number;
   pumpOn: boolean;
   prediction: number;
@@ -97,7 +97,7 @@ function CapacitiveSoilSensor({ soilAuto }: { soilAuto: number }) {
         <meshStandardMaterial color="#181A1B" roughness={0.55} />
       </mesh>
 
-      {/* Gold Capacitive Trace Lines on Front & Back */}
+      {/* Gold Capacitive Trace Lines */}
       <mesh position={[-0.036, 0.02, 0.008]}>
         <boxGeometry args={[0.016, 0.25, 0.003]} />
         <meshStandardMaterial color="#E5B94C" roughness={0.3} metalness={0.85} />
@@ -117,7 +117,7 @@ function CapacitiveSoilSensor({ soilAuto }: { soilAuto: number }) {
         <meshStandardMaterial color="#E2E8F0" roughness={0.7} />
       </mesh>
 
-      {/* Upper Electronics Housing: Timer IC, Voltage Regulator, SMD Resistors */}
+      {/* Upper Electronics Housing */}
       <mesh position={[0, 0.24, 0.012]} castShadow>
         <boxGeometry args={[0.045, 0.045, 0.014]} />
         <meshStandardMaterial color="#111111" roughness={0.4} />
@@ -207,11 +207,11 @@ function IrrigationAndDhtRig({ pumpOn }: { pumpOn: boolean }) {
   );
 }
 
-/** Realistic Pakcoy Rosette & Hollow Ceramic Pot with Visible Textured Soil */
-function PakcoyPot({ soilAuto, pumpOn }: { soilAuto: number; pumpOn: boolean }) {
+/** Realistic Chili Pepper Plant (Cabai) & Hollow Ceramic Pot with Visible Textured Soil */
+function ChiliPot({ soilAuto, pumpOn }: { soilAuto: number; pumpOn: boolean }) {
   const plantRef = useRef<THREE.Group>(null);
   const isDry = soilAuto < 45;
-  const droop = isDry ? 0.24 : 0;
+  const droop = isDry ? 0.22 : 0;
 
   // Hollow pot profile using LatheGeometry so soil sits cleanly inside the rim
   const potGeo = useMemo(() => {
@@ -228,6 +228,19 @@ function PakcoyPot({ soilAuto, pumpOn }: { soilAuto: number; pumpOn: boolean }) 
     return new THREE.LatheGeometry(pts, 44);
   }, []);
 
+  // Tapered chili pepper profile (hanging downward from calyx)
+  const chiliGeo = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(0.001, -0.17),
+      new THREE.Vector2(0.011, -0.12),
+      new THREE.Vector2(0.024, -0.05),
+      new THREE.Vector2(0.032, 0.02),
+      new THREE.Vector2(0.028, 0.06),
+      new THREE.Vector2(0.0, 0.07),
+    ];
+    return new THREE.LatheGeometry(pts, 18);
+  }, []);
+
   // Soil transitions from dry dusty brown (#9C7A54) to rich dark wet loam (#3B2616)
   const soilColor = useMemo(() => {
     const t = Math.max(0, Math.min(1, soilAuto / 100));
@@ -235,7 +248,6 @@ function PakcoyPot({ soilAuto, pumpOn }: { soilAuto: number; pumpOn: boolean }) 
     return `#${c.getHexString()}`;
   }, [soilAuto]);
 
-  // Small soil/compost granules for surface texture
   const granules = useMemo(
     () =>
       Array.from({ length: 28 }, (_, i) => {
@@ -250,16 +262,26 @@ function PakcoyPot({ soilAuto, pumpOn }: { soilAuto: number; pumpOn: boolean }) 
     []
   );
 
+  // Branch configurations spreading out from main stem
+  const branches = useMemo(
+    () => [
+      { yaw: 0.3, tilt: 0.45, len: 0.38, chiliColor: '#DC2626', hasFlower: true },
+      { yaw: 1.85, tilt: 0.5, len: 0.35, chiliColor: '#EF4444', hasFlower: false },
+      { yaw: 3.45, tilt: 0.42, len: 0.4, chiliColor: '#65A30D', hasFlower: true },
+      { yaw: 5.0, tilt: 0.48, len: 0.34, chiliColor: '#DC2626', hasFlower: true },
+    ],
+    []
+  );
+
   useFrame(({ clock }) => {
     if (!plantRef.current) return;
     const t = clock.getElapsedTime();
-    plantRef.current.rotation.z = Math.sin(t * 1.2) * 0.02;
-    plantRef.current.rotation.x = Math.cos(t * 0.9) * 0.015;
+    plantRef.current.rotation.z = Math.sin(t * 1.3) * 0.022;
+    plantRef.current.rotation.x = Math.cos(t * 1.0) * 0.016;
   });
 
-  const outerCount = 7;
-  const midCount = 5;
-  const innerCount = 4;
+  const leafColor = isDry ? '#6E9B3E' : '#3F9A2E';
+  const youngLeafColor = isDry ? '#7FB049' : '#58B93C';
 
   return (
     <group position={[0, -0.15, 0]}>
@@ -284,60 +306,109 @@ function PakcoyPot({ soilAuto, pumpOn }: { soilAuto: number; pumpOn: boolean }) 
       <CapacitiveSoilSensor soilAuto={soilAuto} />
       <IrrigationAndDhtRig pumpOn={pumpOn} />
 
-      {/* Layered Pakcoy Rosette */}
-      <group ref={plantRef} position={[0, 0.4, 0]}>
-        {/* Outer Mature Leaves */}
-        {Array.from({ length: outerCount }, (_, i) => {
-          const angle = (i / outerCount) * Math.PI * 2;
-          return (
-            <group key={`o-${i}`} rotation={[0, angle, 0]}>
-              <group rotation={[0.68 + droop, 0, 0]} position={[0, 0.02, 0.08]}>
-                <mesh position={[0, 0.13, 0]} scale={[1.25, 1, 0.55]} castShadow>
-                  <capsuleGeometry args={[0.048, 0.2, 6, 12]} />
-                  <meshStandardMaterial color="#DCECC8" roughness={0.42} />
-                </mesh>
-                <mesh position={[0, 0.33, 0.02]} scale={[1.15, 1.32, 0.18]} castShadow>
-                  <sphereGeometry args={[0.165, 18, 16]} />
-                  <meshStandardMaterial color={isDry ? '#6E9B3E' : '#3F9A2E'} roughness={0.45} />
-                </mesh>
-              </group>
-            </group>
-          );
-        })}
+      {/* Chili Plant (Cabai) */}
+      <group ref={plantRef} position={[0, 0.39, 0]}>
+        {/* Main Woody Green Stem */}
+        <mesh position={[0, 0.22, 0]} castShadow>
+          <cylinderGeometry args={[0.024, 0.038, 0.46, 12]} />
+          <meshStandardMaterial color="#3B6E28" roughness={0.75} />
+        </mesh>
 
-        {/* Middle Leaves */}
-        {Array.from({ length: midCount }, (_, i) => {
-          const angle = (i / midCount) * Math.PI * 2 + 0.42;
-          return (
-            <group key={`m-${i}`} rotation={[0, angle, 0]}>
-              <group rotation={[0.38 + droop * 0.6, 0, 0]} position={[0, 0.04, 0.05]}>
-                <mesh position={[0, 0.11, 0]} scale={[1.15, 1, 0.55]} castShadow>
-                  <capsuleGeometry args={[0.042, 0.17, 6, 10]} />
-                  <meshStandardMaterial color="#E6F3D6" roughness={0.38} />
-                </mesh>
-                <mesh position={[0, 0.28, 0.015]} scale={[1.0, 1.25, 0.17]} castShadow>
-                  <sphereGeometry args={[0.13, 16, 14]} />
-                  <meshStandardMaterial color={isDry ? '#7FB049' : '#56B93B'} roughness={0.42} />
-                </mesh>
-              </group>
-            </group>
-          );
-        })}
+        {/* Upper Central Crown Stem */}
+        <mesh position={[0, 0.52, 0]} castShadow>
+          <cylinderGeometry args={[0.014, 0.024, 0.22, 10]} />
+          <meshStandardMaterial color="#4B8B34" roughness={0.65} />
+        </mesh>
 
-        {/* Inner Tender Heart */}
-        {Array.from({ length: innerCount }, (_, i) => {
-          const angle = (i / innerCount) * Math.PI * 2 + 0.2;
-          return (
-            <group key={`in-${i}`} rotation={[0, angle, 0]}>
-              <group rotation={[0.16, 0, 0]} position={[0, 0.05, 0.02]}>
-                <mesh position={[0, 0.14, 0]} scale={[0.85, 1.3, 0.25]} castShadow>
-                  <sphereGeometry args={[0.08, 12, 12]} />
-                  <meshStandardMaterial color="#8BE056" roughness={0.38} />
+        {/* 4 Spreading Branches with Leaves, Hanging Chilies & White Blossoms */}
+        {branches.map((b, idx) => (
+          <group key={idx} position={[0, 0.3 + (idx % 2) * 0.08, 0]} rotation={[0, b.yaw, 0]}>
+            <group rotation={[b.tilt + droop * 0.5, 0, 0]}>
+              {/* Branch Stem */}
+              <mesh position={[0, b.len / 2, 0]} castShadow>
+                <cylinderGeometry args={[0.012, 0.018, b.len, 10]} />
+                <meshStandardMaterial color="#4B8B34" roughness={0.65} />
+              </mesh>
+
+              {/* Pointed Chili Leaves along Branch */}
+              {[
+                { y: b.len * 0.45, rz: 0.7 + droop, ry: 0.5, s: 1.0 },
+                { y: b.len * 0.72, rz: -0.75 - droop, ry: -0.5, s: 0.9 },
+                { y: b.len * 0.95, rz: 0.45 + droop, ry: 0.2, s: 0.78 },
+              ].map((lf, li) => (
+                <group key={li} position={[0, lf.y, 0]} rotation={[0, lf.ry, lf.rz]}>
+                  <mesh position={[0, 0.08 * lf.s, 0]} scale={[0.75, 1.45, 0.14]} castShadow>
+                    <sphereGeometry args={[0.075 * lf.s, 14, 12]} />
+                    <meshStandardMaterial color={li === 2 ? youngLeafColor : leafColor} roughness={0.42} />
+                  </mesh>
+                </group>
+              ))}
+
+              {/* Hanging Chili Pepper Fruit */}
+              <group position={[0, b.len * 0.68, 0.04]} rotation={[-b.tilt * 0.8, 0, 0.12]}>
+                {/* Green Calyx & Stalk */}
+                <mesh position={[0, 0.04, 0]}>
+                  <cylinderGeometry args={[0.005, 0.005, 0.05, 6]} />
+                  <meshStandardMaterial color="#4D7C0F" roughness={0.5} />
+                </mesh>
+                <mesh position={[0, 0.015, 0]}>
+                  <coneGeometry args={[0.025, 0.03, 10]} />
+                  <meshStandardMaterial color="#4D7C0F" roughness={0.5} />
+                </mesh>
+                {/* Glossy Chili Body */}
+                <mesh geometry={chiliGeo} position={[0, -0.05, 0]} castShadow>
+                  <meshStandardMaterial color={b.chiliColor} roughness={0.22} metalness={0.05} />
                 </mesh>
               </group>
+
+              {/* Second Smaller Chili on Opposite Side for Lush Look */}
+              {idx % 2 === 0 && (
+                <group position={[0.03, b.len * 0.85, -0.03]} rotation={[-b.tilt * 0.7, 0, -0.15]} scale={0.78}>
+                  <mesh position={[0, 0.015, 0]}>
+                    <coneGeometry args={[0.025, 0.03, 10]} />
+                    <meshStandardMaterial color="#4D7C0F" roughness={0.5} />
+                  </mesh>
+                  <mesh geometry={chiliGeo} position={[0, -0.05, 0]} castShadow>
+                    <meshStandardMaterial
+                      color={idx === 0 ? '#65A30D' : '#DC2626'}
+                      roughness={0.25}
+                    />
+                  </mesh>
+                </group>
+              )}
+
+              {/* Small White Chili Blossom */}
+              {b.hasFlower && (
+                <group position={[0, b.len + 0.02, 0.02]}>
+                  {[0, 1, 2, 3, 4].map((p) => (
+                    <mesh
+                      key={p}
+                      position={[Math.cos((p / 5) * Math.PI * 2) * 0.022, 0, Math.sin((p / 5) * Math.PI * 2) * 0.022]}
+                      scale={[1, 0.35, 1.3]}
+                    >
+                      <sphereGeometry args={[0.015, 8, 8]} />
+                      <meshStandardMaterial color="#FFFFFF" roughness={0.4} />
+                    </mesh>
+                  ))}
+                  <mesh>
+                    <sphereGeometry args={[0.01, 8, 8]} />
+                    <meshStandardMaterial color="#FACC15" roughness={0.4} />
+                  </mesh>
+                </group>
+              )}
             </group>
-          );
-        })}
+          </group>
+        ))}
+
+        {/* Top Crown Leaves */}
+        {[0, 1.57, 3.14, 4.71].map((ang, i) => (
+          <group key={i} position={[0, 0.61, 0]} rotation={[0.45 + droop, ang, 0]}>
+            <mesh position={[0, 0.07, 0]} scale={[0.7, 1.4, 0.14]} castShadow>
+              <sphereGeometry args={[0.068, 12, 10]} />
+              <meshStandardMaterial color={youngLeafColor} roughness={0.4} />
+            </mesh>
+          </group>
+        ))}
       </group>
 
       <WaterParticles active={pumpOn} />
@@ -345,10 +416,10 @@ function PakcoyPot({ soilAuto, pumpOn }: { soilAuto: number; pumpOn: boolean }) 
   );
 }
 
-export function PakcoyScene3D({ soilAuto, pumpOn, prediction, tankOk }: PakcoyScene3DProps) {
+export function ChiliScene3D({ soilAuto, pumpOn, prediction, tankOk }: ChiliScene3DProps) {
   const fallback = (
     <div className="flex h-full w-full flex-col items-center justify-center rounded-3xl bg-[#F4F8F2] p-6 text-center">
-      <div className="text-4xl">🥬</div>
+      <div className="text-4xl">🌶️</div>
       <p className="mt-2 text-xs font-medium text-[#6F7B6F]">{soilAuto.toFixed(1)}% FC</p>
     </div>
   );
@@ -359,13 +430,13 @@ export function PakcoyScene3D({ soilAuto, pumpOn, prediction, tankOk }: PakcoySc
         <Canvas
           shadows
           dpr={[1, 2]}
-          camera={{ position: [1.65, 1.22, 1.88], fov: 35 }}
+          camera={{ position: [1.65, 1.28, 1.92], fov: 36 }}
           gl={{ antialias: true, alpha: true }}
         >
           <ambientLight intensity={0.85} />
           <directionalLight position={[2.8, 4.5, 3]} intensity={1.2} castShadow />
           <directionalLight position={[-2.5, 2, -2]} intensity={0.45} color="#DCFCE7" />
-          <PakcoyPot soilAuto={soilAuto} pumpOn={pumpOn} />
+          <ChiliPot soilAuto={soilAuto} pumpOn={pumpOn} />
           <ContactShadows position={[0, -0.6, 0]} opacity={0.22} scale={3.6} blur={2.4} />
           <OrbitControls
             enableZoom={false}

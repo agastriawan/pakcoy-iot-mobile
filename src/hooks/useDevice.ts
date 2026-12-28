@@ -168,7 +168,7 @@ export function useDevice(isDemo: boolean, userEmail: string, enabled = true) {
             ts,
             volume_ml: volumeMl,
             note: note.trim() || 'Manual pot watering',
-            by: userEmail || 'demo@pakcoy.dev',
+            by: userEmail || 'demo@cabai.dev',
           },
           ...prev.manualLogs,
         ],

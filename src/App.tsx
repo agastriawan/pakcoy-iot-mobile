@@ -28,7 +28,7 @@ export default function App() {
     return unsub;
   }, []);
 
-  const userEmail = isDemo ? 'demo@pakcoy.dev' : user?.email || 'member@pakcoy.dev';
+  const userEmail = isDemo ? 'demo@cabai.dev' : user?.email || 'member@cabai.dev';
   const {
     snapshot,
     isOffline,

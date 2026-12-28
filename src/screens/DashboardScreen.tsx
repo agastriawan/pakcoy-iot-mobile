@@ -7,7 +7,7 @@ import {
   Thermometer,
   Waves,
 } from 'lucide-react';
-import { PakcoyScene3D } from '../components/PakcoyScene3D';
+import { ChiliScene3D } from '../components/ChiliScene3D';
 import type { DeviceSnapshot } from '../types/device';
 
 interface DashboardScreenProps {
@@ -150,9 +150,9 @@ export function DashboardScreen({
         </div>
       </div>
 
-      {/* 3D Interactive Pakcoy Pot & Sensors */}
+      {/* 3D Interactive Chili Pot & Sensors */}
       <div className="-mx-2">
-        <PakcoyScene3D
+        <ChiliScene3D
           soilAuto={soilAuto}
           pumpOn={live.pump_on}
           prediction={live.prediction}
